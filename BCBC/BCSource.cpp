@@ -92,22 +92,124 @@ void BCbuilder(std::ofstream& out, std::ifstream& in) {
 	}
 }
 
-void BCtableBuild(std::ofstream& /*output*/, std::ifstream& /*input*/) {
+void BCtableBuild(std::ofstream& out, std::ifstream& in) {
 	//getline for the input line
+	std::string inputLine;
+	getline(in, inputLine);
+	std::string dittoCheck;
+	const int SIZE = 12;
+	//array for type shortforms
+	std::string sqlShortForms[SIZE] = {
+		"cr", //char
+		"vc", //varchar
+		"in", //int
+		"bi", //bigint
+		"bl", //bool
+		"dt", //date
+		"tm", //time
+		"yr", //year
+		"pk", //primary key
+		"fk", //foreign key
+		"ck", //composite key
+		"**" //end table declaration
+	};
 
-	//check for the various SQL-related characters that don't need to be in BCBC
+	out << "create table `" << inputLine << "` (";
 
-	//assuming it's not amongst those characters, structure table creation
-	
-	/*type shortforms:*/
-	/*
-		char - cr
-		varchar - vc
-		int - in
-		bigint - bi
-		bool - bl
-		date - dt
-		time - tm
-		year - ym
-	*/
+	while (!in.eof()) {
+		//store next line
+		getline(in, inputLine);
+		//enum switch statement
+
+		for (int index = 0; index < SIZE; index++) 
+		{
+			if (sqlShortForms[index] == inputLine) {
+				switch (index) {
+				case 0:
+					//enter char, next line is its size
+					out << "CHAR(";
+					getline(in, inputLine);
+					out << inputLine << ")," << std::endl;
+					break;
+				case 1:
+					//enter varchar, next line is its size
+					out << "VARCHAR(";
+					getline(in, inputLine);
+					out << inputLine << ")," << std::endl;
+					break;
+				case 2:
+					//enter int
+					out << "INT," << std::endl;
+					break;
+				case 3:
+					//enter bigint
+					out << "BIGINT," << std::endl;
+					break;
+				case 4:
+					//bool
+					out << "BOOL," << std::endl;
+					break;
+				case 5:
+					//date
+					out << "DATE," << std::endl;
+					break;
+				case 6:
+					//time
+					out << "TIME," << std::endl;
+					break;
+				case 7:
+					//year
+					out << "YEAR," << std::endl;
+					break;
+				case 8:
+					//primarykey
+					out << "primary key (";
+					getline(in, inputLine);
+					out << inputLine << ")," << std::endl;
+					break;
+				case 9:
+					//foreign key
+					out << "foreign key (";
+					//next line (also, save it to paste out if ditto)
+					getline(in, inputLine);
+					dittoCheck = inputLine;
+					out << inputLine << "references";
+					getline(in, inputLine);
+					out << inputLine << "(";
+
+					//if ditto, same column name, both tables
+					if (inputLine == "ditto") {
+						out << dittoCheck;
+					}
+					else {
+						out << inputLine;
+					}
+					out << ")," << std::endl;
+					break;
+				case 10:
+					//composite key
+					out << "primary key (";
+					//takes next two lines in brackets
+					getline(in, inputLine);
+					out << inputLine << ",";
+					getline(in, inputLine);
+					out << inputLine << ")," << std::endl;
+					break;
+				case 11:
+					//end table declaration
+					out << ");";
+					break;
+				default:
+					break;
+				}
+			}
+			else {
+				//print input line
+				out << inputLine;
+			}
+			//get next line
+			getline(in, inputLine);
+		}
+
+	}
 }
