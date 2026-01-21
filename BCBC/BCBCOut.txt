@@ -1,0 +1,4 @@
+INSERT INTO first VALUES 
+(second , third , fourth , fifth ),
+(sixth , seventh , eighth , ninth , tenth ); 
+
